@@ -15,7 +15,7 @@ builder.Services.AddRateLimiter(options =>
             partitionKey: HttpContent.Connection.RemoteIpAddress?.ToString() ??  "Unknown",
             factory: _ => new FixedWindowRateLimiterOptions
             {
-                PermitLimit = 100,
+                PermitLimit = 10,
                 Window = TimeSpan.FromMinutes(1),
                 QueueLimit = 0
             }));
@@ -41,7 +41,7 @@ if (app.Environment.IsDevelopment())
     
 }
 
-//app.UseHttpsRedirection();
+
 app.UseCors("AllowAngular");
 app.UseRateLimiter();
 app.MapControllers();
