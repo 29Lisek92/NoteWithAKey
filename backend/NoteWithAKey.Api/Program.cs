@@ -1,0 +1,50 @@
+using System.Threading.RateLimiting;
+using Scalar.AspNetCore;
+using Microsoft.AspNetCore.RateLimiting;
+
+var builder = WebApplication.CreateBuilder(args);
+
+builder.Services.AddControllers();
+builder.Services.AddOpenApi();
+builder.Services.AddRateLimiter(options =>
+{
+    options.RejectionStatusCode = StatusCodes.Status429TooManyRequests;
+
+    options.AddPolicy("fixed", HttpContent =>
+        RateLimitPartition.GetFixedWindowLimiter(
+            partitionKey: HttpContent.Connection.RemoteIpAddress?.ToString() ??  "Unknown",
+            factory: _ => new FixedWindowRateLimiterOptions
+            {
+                PermitLimit = 100,
+                Window = TimeSpan.FromMinutes(1),
+                QueueLimit = 0
+            }));
+});
+builder.Services.AddCors(options =>
+{
+    options.AddPolicy("AllowAngular", policy =>
+    {
+        policy.WithOrigins("http://localhost:4200")
+            .AllowAnyHeader()
+            .AllowAnyMethod();
+    });
+});
+builder.Services.AddHostedService<NoteWithAKey.Api.Services.NoteCleanUpService>();
+builder.Services.AddExceptionHandler<NoteWithAKey.Api.Exception.GlobalExceptionHandler>();
+builder.Services.AddProblemDetails();
+var app = builder.Build();
+
+if (app.Environment.IsDevelopment())
+{
+    app.MapOpenApi();
+    app.MapScalarApiReference();
+    
+}
+
+//app.UseHttpsRedirection();
+app.UseCors("AllowAngular");
+app.UseRateLimiter();
+app.MapControllers();
+app.UseExceptionHandler();
+
+app.Run();

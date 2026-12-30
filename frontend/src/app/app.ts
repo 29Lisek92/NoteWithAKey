@@ -1,0 +1,69 @@
+import { Component, inject, signal } from '@angular/core';
+import { RouterOutlet } from '@angular/router';
+import { TextService } from './services/text';
+
+@Component({
+  imports: [RouterOutlet],
+  selector: 'app-root',
+  styleUrl: './app.scss',
+  templateUrl: './app.html',
+})
+export class App {
+  private textService = inject(TextService);
+  
+  generatedPassword = signal('');
+  loadedText = signal('');
+  errorMessage = signal('');
+
+  onSave(content: string)
+  {
+    this.errorMessage.set('');
+    this.textService.createText(content).subscribe({
+      next: (res) => {
+        this.generatedPassword.set(res.textPassword);
+      },
+      error: (err) => {
+        if (err.status === 404) {
+        this.errorMessage.set("Couldn't find any note for this password.");
+        }
+        else if (err.status === 429) {
+        this.errorMessage.set("Too many requests! Please wait a minute.");
+        }
+        else {
+        this.errorMessage.set("Failed to load the message.");
+        }
+      } 
+    });
+  }
+
+   onLoad(password: string, textareaEl: HTMLTextAreaElement)
+  {
+    this.errorMessage.set('');
+    this.textService.getTextByPassword(password).subscribe({
+      next: (res) => {
+        this.loadedText.set(res.textContent);
+        textareaEl.value = res.textContent; // <-- Tego brakowało, żeby tekst pojawił się w polu!
+      },
+      error: (err) => {
+        if (err.status === 404) {
+          this.errorMessage.set("Couldn't find any note for this password.");
+        }
+        else if (err.status === 429) {
+          this.errorMessage.set("Too many requests! Please wait a minute.");
+        }
+        else {
+          this.errorMessage.set("Failed to load the message.");
+        }
+      }
+    });
+  }
+  copyPassword(password: string)
+  {
+    if(!password)
+    {
+      this.errorMessage.set("Password can't be empty")
+      return;
+    }
+    navigator.clipboard.writeText(password);
+  }
+}

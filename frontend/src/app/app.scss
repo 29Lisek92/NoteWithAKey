@@ -1,0 +1,146 @@
+:host {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+}
+
+.main {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1.5rem;
+}
+
+.content {
+  width: 100%;
+  max-width: 560px;
+  background-color: #1e293b;
+  border: 1px solid #334155;
+  border-radius: 14px;
+  padding: 2rem;
+  box-shadow: 0 20px 35px rgba(0, 0, 0, 0.35);
+
+  h1 {
+    font-size: 1.75rem;
+    font-weight: 700;
+    margin-bottom: 1.25rem;
+    text-align: center;
+    letter-spacing: -0.02em;
+    color: #f1f5f9;
+  }
+}
+
+.textareadiv {
+  margin-bottom: 1rem;
+
+  .textarea {
+    width: 100%;
+    min-height: 200px;
+    padding: 1rem;
+    background-color: #0f172a;
+    color: #f8fafc;
+    border: 1px solid #334155;
+    border-radius: 10px;
+    font-family: inherit;
+    font-size: 1rem;
+    line-height: 1.5;
+    resize: vertical;
+    transition: border-color 0.2s;
+
+    &::placeholder {
+      color: #64748b;
+    }
+
+    &:focus {
+      outline: none;
+      border-color: #38bdf8;
+    }
+  }
+}
+
+.inputs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.65rem;
+
+  .input {
+    flex: 1 1 100%; 
+    padding: 0.75rem 1rem;
+    background-color: #0f172a;
+    color: #38bdf8;
+    border: 1px solid #334155;
+    border-radius: 8px;
+    font-family: 'Fira Code', 'Courier New', monospace;
+    font-size: 0.95rem;
+    transition: border-color 0.2s;
+
+    &::placeholder {
+      color: #64748b;
+      font-family: system-ui, sans-serif;
+    }
+
+    &:focus {
+      outline: none;
+      border-color: #38bdf8;
+    }
+  }
+
+  input[type='button'] {
+    flex: 1; 
+    padding: 0.7rem 1rem;
+    border: none;
+    border-radius: 8px;
+    font-size: 0.9rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: transform 0.1s, opacity 0.2s;
+
+    &:hover {
+      opacity: 0.9;
+    }
+
+    &:active {
+      transform: scale(0.98);
+    }
+    
+    &:nth-of-type(2) {
+      background-color: #0284c7;
+      color: #ffffff;
+    }
+
+    
+    &:nth-of-type(3) {
+      background-color: #960505;
+      color: #ffffff;
+    }
+    &:nth-of-type(4) {
+      background-color: #059669;
+      color: #ffffff;
+    }
+  }
+}
+
+.status {
+  margin-top: 1rem;
+  min-height: 1.25rem;
+  text-align: center;
+  font-size: 0.9rem;
+  color: #94a3b8;
+}
+
+.footer {
+  padding: 1.25rem;
+  text-align: center;
+
+  a {
+    color: #64748b;
+    text-decoration: none;
+    font-size: 0.9rem;
+    transition: color 0.2s;
+
+    &:hover {
+      color: #38bdf8;
+    }
+  }
+}

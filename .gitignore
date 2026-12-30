@@ -1,0 +1,11 @@
+node_modules/
+.angular/
+dist/
+bin/
+obj/
+.vs/
+.idea/
+.vscode/
+*.user
+*.suo
+.DS_Store

@@ -1,0 +1,28 @@
+<main class="main">
+  <div class="content">
+    <h1>NoteWithAKey!</h1>
+
+    <div class="textareadiv">
+     <textarea #textarea class="textarea" placeholder="Write a note here!"></textarea>
+    </div>
+
+    <div class="inputs">
+      <input #password type="text" class="input" id="input" placeholder="Enter or generate a password..." [value]="generatedPassword()">
+      <input type="button" value="Save Note" (click)="onSave(textarea.value)"/>
+      <input type="button" value="Copy Password" (click)="copyPassword(password.value)"/>
+      <input type="button" value="Read Note" (click)="onLoad(password.value, textarea)" />
+    </div>
+
+    <p class="status">
+      {{errorMessage()}}
+    </p>
+  </div>
+</main>
+
+<footer class="footer">
+  <span>Notes expire after 24 hours</span>
+  <span class="separator"> • </span>
+  <a href="https://github.com/29Lisek92" target="_blank">
+    GitHub🧁
+  </a>
+</footer>
