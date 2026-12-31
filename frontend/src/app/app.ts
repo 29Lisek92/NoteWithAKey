@@ -1,9 +1,8 @@
 import { Component, inject, signal } from '@angular/core';
-import { RouterOutlet } from '@angular/router';
 import { TextService } from './services/text';
 
 @Component({
-  imports: [RouterOutlet],
+  imports: [],
   selector: 'app-root',
   styleUrl: './app.scss',
   templateUrl: './app.html',
@@ -19,19 +18,29 @@ export class App {
   onSave(content: string)
   {
     this.errorMessage.set('');
+
+    if (!content.trim()) {
+      this.errorMessage.set("Note can't be empty.");
+      return;
+    }
+
     this.textService.createText(content).subscribe({
       next: (res) => {
         this.generatedPassword.set(res.textPassword);
       },
       error: (err) => {
         if (err.status === 404) {
-        this.errorMessage.set("Couldn't find any note for this password.");
+        this.errorMessage.set("Couldn't save the note for this password.");
         }
         else if (err.status === 429) {
         this.errorMessage.set("Too many requests! Please wait a minute.");
         }
+        else if(err.status === 400)
+        {
+          this.errorMessage.set("Max length is 5000 characters.");
+        }
         else {
-        this.errorMessage.set("Failed to load the message.");
+        this.errorMessage.set("Failed to save the message.");
         }
       } 
     });

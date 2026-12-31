@@ -24,9 +24,7 @@ builder.Services.AddCors(options =>
 {
     options.AddPolicy("AllowAngular", policy =>
     {
-        policy.WithOrigins("https://localhost:4200")
-            .AllowAnyHeader()
-            .AllowAnyMethod();
+        policy.WithOrigins("https://localhost:4200", "https://29Lisek92.github.io").AllowAnyHeader().AllowAnyMethod();
     });
 });
 builder.Services.AddHostedService<NoteWithAKey.Api.Services.NoteCleanUpService>();
@@ -35,6 +33,8 @@ builder.Services.AddProblemDetails();
 builder.Services.AddSingleton<NoteWithAKey.Api.Services.PasswordHasher>();
 
 var app = builder.Build();
+
+app.UseExceptionHandler();
 
 if (app.Environment.IsDevelopment())
 {
@@ -47,6 +47,4 @@ app.UseHttpsRedirection();
 app.UseCors("AllowAngular");
 app.UseRateLimiter();
 app.MapControllers();
-app.UseExceptionHandler();
-
 app.Run();

@@ -32,7 +32,7 @@ public class TextController(PasswordHasher passwordHasher) : ControllerBase
         
         var response = new CreateTextResponseDto(newText.Id, plainPassword, newText.CreatedAt);
 
-        return CreatedAtAction(nameof(ReadNote), response);
+        return StatusCode(StatusCodes.Status201Created, response);
     }
 
 

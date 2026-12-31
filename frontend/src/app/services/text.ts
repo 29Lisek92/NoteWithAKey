@@ -1,31 +1,31 @@
 import { HttpClient } from '@angular/common/http';
-import { Injectable, Service, inject } from '@angular/core';
+import { Injectable, inject } from '@angular/core';
 import { Observable } from 'rxjs';
+import { environment } from '../environments/environment';
 
-export interface TextResponse
-{
-    id: Number,
-    textPassword: string,
-    CreatedAt: string,
-    textContent: string
+export interface CreateTextResponse {
+  id: number;
+  textPassword: string;
+  createdAt: string;
+}
+
+export interface ReadTextResponse {
+  textContent: string;
+  createdAt: string;
 }
 
 @Injectable({
-    providedIn: 'root',
+  providedIn: 'root',
 })
-export class TextService
-{
-    private http = inject(HttpClient);
-    private apiUrl = 'https://localhost:7230/api/text';
+export class TextService {
+  private http = inject(HttpClient);
+  private apiUrl = environment.apiUrl;
 
-    createText(content: string): Observable<TextResponse>
-    {
-        return this.http.post<TextResponse>(this.apiUrl, { textContent: content });
-    }
+  createText(content: string): Observable<CreateTextResponse> {
+    return this.http.post<CreateTextResponse>(this.apiUrl, { textContent: content });
+  }
 
-    getTextByPassword(password: string): Observable<TextResponse> {
-    return this.http.post<TextResponse>(`${this.apiUrl}/read`, {password});
-}
-
-
+  getTextByPassword(password: string): Observable<ReadTextResponse> {
+    return this.http.post<ReadTextResponse>(`${this.apiUrl}/read`, { password });
+  }
 }
