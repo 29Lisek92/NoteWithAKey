@@ -32,6 +32,8 @@ builder.Services.AddCors(options =>
 builder.Services.AddHostedService<NoteWithAKey.Api.Services.NoteCleanUpService>();
 builder.Services.AddExceptionHandler<NoteWithAKey.Api.Exception.GlobalExceptionHandler>();
 builder.Services.AddProblemDetails();
+builder.Services.AddSingleton<NoteWithAKey.Api.Services.PasswordHasher>();
+
 var app = builder.Build();
 
 if (app.Environment.IsDevelopment())

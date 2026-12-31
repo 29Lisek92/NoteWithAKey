@@ -16,7 +16,7 @@ export interface TextResponse
 export class TextService
 {
     private http = inject(HttpClient);
-    private apiUrl = 'http://localhost:5161/api/text';
+    private apiUrl = 'https://localhost:7230/api/text';
 
     createText(content: string): Observable<TextResponse>
     {
@@ -24,7 +24,7 @@ export class TextService
     }
 
     getTextByPassword(password: string): Observable<TextResponse> {
-  return this.http.get<TextResponse>(`${this.apiUrl}/${encodeURIComponent(password.trim())}`);
+    return this.http.post<TextResponse>(`${this.apiUrl}/read`, {password});
 }
 
 

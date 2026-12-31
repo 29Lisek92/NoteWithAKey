@@ -42,7 +42,7 @@ export class App {
     this.textService.getTextByPassword(password).subscribe({
       next: (res) => {
         this.loadedText.set(res.textContent);
-        textareaEl.value = res.textContent; // <-- Tego brakowało, żeby tekst pojawił się w polu!
+        textareaEl.value = res.textContent;
       },
       error: (err) => {
         if (err.status === 404) {
