@@ -1,4 +1,4 @@
-<main class="main">
+<main class="main" [attr.data-theme]="Theme()">
   <div class="content">
     <h1>NoteWithAKey!</h1>
 
@@ -11,6 +11,9 @@
       <input type="button" value="Save Note" (click)="onSave(textarea.value)" autocomplete="off"/>
       <input type="button" value="Copy Password" (click)="copyPassword(password.value)" autocomplete="off"/>
       <input type="button" value="Read Note" (click)="onLoad(password.value, textarea)" autocomplete="off"/>
+    </div>
+    <div class="settings">
+      <input type="button" value="{{Theme() === 'dark' ? '  ☀️Light mode☀️' : '🌑Dark mode🌑'}}" (click)="changeTheme()">
     </div>
 
     <p class="status">

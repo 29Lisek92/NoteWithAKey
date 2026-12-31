@@ -14,6 +14,7 @@ export class App {
   generatedPassword = signal('');
   loadedText = signal('');
   errorMessage = signal('');
+  Theme = signal<"dark" | "light">("dark");
 
   onSave(content: string)
   {
@@ -65,5 +66,10 @@ export class App {
       return;
     }
     navigator.clipboard.writeText(password);
+  }
+
+  changeTheme()
+  {
+    this.Theme.update(c => (c === "dark") ? "light" : "dark");
   }
 }
