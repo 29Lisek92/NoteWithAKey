@@ -1,10 +1,18 @@
 using System.Threading.RateLimiting;
 using Scalar.AspNetCore;
 using Microsoft.AspNetCore.RateLimiting;
+using Microsoft.EntityFrameworkCore;
+using NoteWithAKey.Api.Data;
 
 var builder = WebApplication.CreateBuilder(args);
 
 builder.Services.AddControllers();
+var connectionString = builder.Configuration.GetConnectionString("DefaultConnection") ??
+                       throw new InvalidOperationException("ConnectionStrings:DefaultConnection is not configured.");
+builder.Services.AddDbContext<AppDbContext>(options =>
+{
+    options.UseNpgsql(connectionString);
+});
 builder.Services.AddOpenApi();
 builder.Services.AddRateLimiter(options =>
 {

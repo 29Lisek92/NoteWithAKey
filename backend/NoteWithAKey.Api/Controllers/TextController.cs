@@ -2,7 +2,9 @@ using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using NoteWithAKey.Api.Models;
 using Microsoft.AspNetCore.RateLimiting;
+using Microsoft.EntityFrameworkCore;
 using NoteWithAKey.Api.Dtos;
+using NoteWithAKey.Api.Data;
 using NoteWithAKey.Api.Services;
 
 namespace NoteWithAKey.Api.Controllers;
@@ -10,25 +12,24 @@ namespace NoteWithAKey.Api.Controllers;
 [ApiController]
 [Route("api/[controller]")]
 [EnableRateLimiting("fixed")]
-public class TextController(PasswordHasher passwordHasher) : ControllerBase
+public class TextController(PasswordHasher passwordHasher, AppDbContext db) : ControllerBase
 {
-    private static readonly List<Text> _texts = [];
-    private static int _nextId = 1;
 
     [HttpPost]
-    public ActionResult<CreateTextResponseDto> Create([FromBody] CreateTextDto dto)
+    public async Task<ActionResult<CreateTextResponseDto>> Create([FromBody] CreateTextDto dto, CancellationToken cancellationToken)
     {
         string plainPassword = passwordHasher.GeneratePass(20);
         string hashedPassword = passwordHasher.HashPassword(plainPassword)
             ; 
         var newText = new Text
         {
-            Id = _nextId++,
             TextPasswordHash =  hashedPassword,
-            TextContent = dto.TextContent ?? string.Empty
+            TextContent = dto.TextContent ?? string.Empty,
+            CreatedAt = DateTime.UtcNow
         };
-
-        _texts.Add(newText);
+        
+        db.Texts.Add(newText);
+        await db.SaveChangesAsync(cancellationToken);
         
         var response = new CreateTextResponseDto(newText.Id, plainPassword, newText.CreatedAt);
 
@@ -37,16 +38,18 @@ public class TextController(PasswordHasher passwordHasher) : ControllerBase
 
 
     [HttpPost("Read")]
-    
-    public ActionResult<ReadTextResponseDto> ReadNote([FromBody] ReadTextRequestDto dto)
+
+    public async Task<ActionResult<ReadTextResponseDto>> ReadNote([FromBody] ReadTextRequestDto dto,
+        CancellationToken cancellationToken)
     {
         if (string.IsNullOrWhiteSpace(dto.Password))
         {
             return BadRequest("Password is required");
         }
+
         string incomingHash = passwordHasher.HashPassword(dto.Password);
-        var text = _texts.FirstOrDefault(t => t.TextPasswordHash == incomingHash);
-        
+        var text = await db.Texts.FirstOrDefaultAsync(t => t.TextPasswordHash == incomingHash, cancellationToken);
+
         if (text is null)
         {
             return NotFound("Couldn't find any text for this password");
@@ -54,19 +57,14 @@ public class TextController(PasswordHasher passwordHasher) : ControllerBase
 
         if (DateTime.UtcNow - text.CreatedAt > TimeSpan.FromHours(24))
         {
-            _texts.Remove(text);
+            db.Texts.Remove(text);
+            await db.SaveChangesAsync(cancellationToken);
             return NotFound("This note has expired and was deleted.");
         }
-        
+
         Response.Headers.CacheControl = "no-store";
-        
+
         return Ok(new ReadTextResponseDto(text.TextContent, text.CreatedAt));
     }
 
-    public static void RemoveExpiredNotes(TimeSpan maxAge)
-    {
-        var cutoff = DateTime.UtcNow - maxAge;
-        _texts.RemoveAll(t => t.CreatedAt < cutoff);
-    }
-        
 }

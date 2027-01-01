@@ -1,6 +1,9 @@
+using Microsoft.EntityFrameworkCore;
+using NoteWithAKey.Api.Data;
+
 namespace NoteWithAKey.Api.Services;
 
-public class NoteCleanUpService : BackgroundService
+public class NoteCleanUpService(IServiceScopeFactory scopeFactory) : BackgroundService
 {
     protected override async Task ExecuteAsync(CancellationToken stoppingToken)
     {
@@ -8,7 +11,11 @@ public class NoteCleanUpService : BackgroundService
 
         while (await timer.WaitForNextTickAsync(stoppingToken))
         {
-            Controllers.TextController.RemoveExpiredNotes(TimeSpan.FromHours(24));
+            using var scope = scopeFactory.CreateScope();
+            var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+
+            var cutoff = DateTime.UtcNow - TimeSpan.FromHours(24);
+            await db.Texts.Where(t => t.CreatedAt < cutoff).ExecuteDeleteAsync(stoppingToken);
         }
         
     }
